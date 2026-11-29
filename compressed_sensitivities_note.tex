@@ -1,0 +1,133 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage[font=small]{caption}
+\usepackage{parskip}
+\setlength{\parskip}{4pt}
+
+\newcommand{\bt}{\mathbf t}
+\newcommand{\bD}{\mathbf D}
+\newcommand{\bg}{\mathbf g}
+\newcommand{\Dl}{\boldsymbol\Delta}
+\newcommand{\diag}{\mathrm{diag}}
+
+\title{\vspace{-1.5cm}Compressed-space null tests: how each row is calculated}
+\author{Jay Vasireddy}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-1.2cm}
+
+\section*{Setup}
+
+Two splits observe the same sky with independent noise; the systematic is applied to split~2.
+Each split has $20\,\mu$K-arcmin white noise and a $5'$ Gaussian beam (full sky, TT, $\ell=2$--$3000$, fiducial $\Lambda$CDM).
+With $S_\ell=B_\ell^2C_\ell$ and $M_\ell=2\ell+1$, the difference spectrum $D_\ell=\hat C^{(1)}_\ell-\hat C^{(2)}_\ell$ has
+\[
+\mathbb E[D_\ell]=\Delta_\ell,\qquad \mathrm{Var}(D_\ell)=\sigma_\ell^2,\qquad
+\sigma_\ell^2\big|_{\rm null}\equiv V_\ell=\frac{4N_\ell(N_\ell+2S_\ell)}{M_\ell},
+\]
+independent across $\ell$. For each systematic $\Delta_\ell$ is linear (noise, gain) or analytic (beam) in its amplitude $\varepsilon$, so we write $g_\ell\equiv\partial_\varepsilon\Delta_\ell|_0$; e.g.\ $g_\ell=-(S_\ell+N_\ell)$ for gain.
+Detection is defined as for the SBI test: the median of the statistic under the systematic equals the null 95th percentile.
+
+\textbf{Row 1 (Fisher bound) and Row 6 (blind $\chi^2$)} are as before:
+$F=\sum_\ell g_\ell^2/V_\ell$ with $\varepsilon_{\rm crit}=1.96/\sqrt F$, and $T=\sum_\ell D_\ell^2/V_\ell\sim\chi^2_{2999}(\lambda)$ with $\lambda_{\rm crit}=129.2$ (thresholds quoted from the exact weighted-$\chi^2$ distribution).
+To compare rows across systematics we also quote the \emph{$\sigma$-equivalent} $\varepsilon_{\rm crit}\sqrt F$: the significance the optimal (Row~1) test would assign to that systematic. Row~1 is 1.96 by construction.
+
+\section*{The compressed difference}
+
+MOPED compresses each split to five numbers, $t_i=\sum_\ell W_{i\ell}(\hat C_\ell-\mu^{\rm fid}_\ell)$ with
+$W_{i\ell}=\Sigma_\ell^{-1}\,\partial\tilde C_\ell/\partial\theta_i$ and $\Sigma_\ell=2(S_\ell+N_\ell)^2/M_\ell$ (the single-split variance).
+Since the compression is linear, the fiducial cancels in the difference:
+\[
+\bt^\Delta\equiv\bt^{(1)}-\bt^{(2)}=W\bD,\qquad
+\mathbb E[\bt^\Delta]=W\Dl,\qquad
+\mathrm{Cov}(\bt^\Delta)=W\,\diag(\sigma^2_\ell)\,W^{\!\top}\equiv C',\qquad
+C'\big|_{\rm null}=W\,\diag(V_\ell)\,W^{\!\top}\equiv C_t .
+\]
+Each $t^\Delta_i$ is a sum of 2999 independent terms, so $\bt^\Delta$ is Gaussian to good accuracy (checked with an exact Wishart simulator of the two splits).
+For a linear systematic, $W\Dl=\varepsilon\,\bg_c$ with $\bg_c\equiv W\bg$.
+
+\section*{Row 3: compressed $\chi^2$ (systematic unknown)}
+
+\[
+T_c=\bt^{\Delta\top}C_t^{-1}\bt^\Delta .
+\]
+Whitening, $\mathbf y=C_t^{-1/2}\bt^\Delta\sim\mathcal N(0,I_5)$ under the null, so $T_c\sim\chi^2_5$ with $q_{0.95}=11.07$.
+Under the systematic, taking $C'\simeq C_t$, $T_c\sim\chi^2_5(\lambda_c)$ with
+\[
+\lambda_c=(W\Dl)^{\!\top}C_t^{-1}(W\Dl)=\varepsilon^2F_c,\qquad F_c\equiv\bg_c^{\!\top}C_t^{-1}\bg_c .
+\]
+Solving $\mathrm{median}[\chi^2_5(\lambda)]=11.07$ gives $\lambda_{\rm crit}=6.99$ (not $11.07-5$: the median-mean offset matters at $k=5$), so
+\[
+\varepsilon_{\rm crit}=\sqrt{6.99/F_c}.
+\]
+Unlike the full test, $C'\simeq C_t$ is an excellent approximation here: $\mathrm{tr}(C_t^{-1}C')-5=\sum_\ell h_\ell(r_\ell-1)$ with $r_\ell=\sigma^2_\ell/V_\ell$ and leverages $h_\ell=V_\ell[W^{\!\top}C_t^{-1}W]_{\ell\ell}$ summing to 5 (cf.\ $\sum_\ell(r_\ell-1)$ over 2999 multipoles for the full test).
+At threshold this excess is $\le0.011$, and the exact and noncentral thresholds agree to $<0.2\%$.
+
+\section*{Row 2: compressed Fisher bound (systematic known) and Row 7}
+
+If the direction $\bg_c$ is known, test $H_0:\bt^\Delta\sim\mathcal N(0,C_t)$ against $H_1:\bt^\Delta\sim\mathcal N(\varepsilon\bg_c,C_t)$.
+The log-likelihood ratio is $\varepsilon\,\bg_c^{\!\top}C_t^{-1}\bt^\Delta-\tfrac12\varepsilon^2F_c$, so the optimal statistic is the matched filter $s=\bg_c^{\!\top}C_t^{-1}\bt^\Delta\sim\mathcal N(\varepsilon F_c,F_c)$, i.e.\ $z=s/\sqrt{F_c}\sim\mathcal N(\varepsilon\sqrt{F_c},1)$ and
+\[
+\varepsilon_{\rm crit}=1.96/\sqrt{F_c}.
+\]
+$F_c$ is the Fisher information on $\varepsilon$ left after compression; with $W\to I$ it reduces to $F$.
+Row~7 is the \textbf{information fraction} $\eta=F_c/F\le1$. Whitening by $V_\ell$, $\eta$ is the squared cosine between the systematic's signature and the five-dimensional subspace spanned by the rows of $W$, so it depends only on that subspace, not on the parameter basis.
+Rows~2 and~3 then have $\sigma$-equivalents $1.96/\sqrt\eta$ and $\sqrt{6.99/\eta}$, a constant ratio $\sqrt{6.99/3.84}=1.35$: the price of not knowing which of the five directions to test.
+
+Gain has $\eta=0.19$ despite resembling an $A_s$ shift because of the weights. For $S\gg N$, MOPED weights the $A_s$ direction by $W_{A_s\ell}\propto M_\ell/S_\ell$ (bright modes are cosmic-variance limited for a single split), whereas the gain matched filter weights by $g_\ell/V_\ell\propto M_\ell/N_\ell$ (the sky cancels in the difference). The $A_s$ template alone captures $\eta=0.015$; reweighted by $1/V_\ell$, the same template captures $0.998$.
+
+\section*{Row 4: ideal linear KL}
+
+This is the KL test assuming perfectly trained NPEs, in the linear-Gaussian limit.
+For one split, $\bt\sim\mathcal N(F_\theta\,\delta\boldsymbol\theta,\,F_\theta)$ with $F_\theta=W\diag(\Sigma_\ell)W^{\!\top}=\sum_\ell\partial\tilde C_\ell\,\partial\tilde C_\ell^{\!\top}/\Sigma_\ell$ the single-split Fisher matrix.
+With the Gaussian prior (covariance $P$, as in the notebooks) the posterior is Gaussian with data-independent covariance $\Sigma_{\rm post}=(F_\theta+P^{-1})^{-1}$ and mean $\boldsymbol\theta_{\rm fid}+\Sigma_{\rm post}\bt$.
+The two posteriors have equal covariance and means differing by $\Sigma_{\rm post}\bt^\Delta$, so
+\[
+D_{\rm KL}=\tfrac12\,\bt^{\Delta\top}\,\Sigma_{\rm post}\,\bt^\Delta .
+\]
+This is a quadratic form in the \emph{same} $\bt^\Delta$ as Row~3, with the metric $\Sigma_{\rm post}\approx[W\diag(\Sigma_\ell)W^{\!\top}]^{-1}$ in place of $C_t^{-1}=[W\diag(V_\ell)W^{\!\top}]^{-1}$.
+Under the null it is a weighted $\chi^2_5$ with weights $\mathrm{eig}(\tfrac12\Sigma_{\rm post}C_t)=\{0.002,\,0.049,\,0.14,\,0.19,\,0.45\}$, giving a predicted null 95th percentile of $2.22$ (measured: $2.58$--$2.78$).
+The threshold is found numerically with the same median/95th-percentile criterion.
+
+The two metrics differ by
+\[
+\frac{\Sigma_\ell}{V_\ell}=\frac{(S_\ell+N_\ell)^2}{2N_\ell(N_\ell+2S_\ell)}\approx
+\begin{cases} S_\ell/4N_\ell & S\gg N\\ 1/2 & S\ll N\end{cases}
+\qquad(\approx 6\times10^3\text{ at }\ell=200,\ 0.5\text{ at }\ell=3000).
+\]
+The KL normalises by the cosmic-variance-limited posterior width, even though cosmic variance cancels between same-sky splits.
+Directions dominated by bright modes therefore get very small weight. This costs a factor $\sim4$ for gain, while for noise (where the two metrics agree) the uneven weighting happens to favour the systematic and the KL slightly beats Row~3.
+Any statistic built from $\bt^\Delta$ is bounded by Row~2, and Rows~4 and~5 respect this.
+
+\section*{Prior marginalisation}
+
+The SBI calibration draws $\boldsymbol\theta\sim$ prior in every realisation, with the compressor fixed. Repeating this for Rows~3 and~4 (400 prior draws, metric fixed at the fiducial, quantiles calibrated empirically) moves every threshold by $<3\%$; estimating $C_t$ from the data (via the cross-spectrum) gives a null with mean $5.00$ and $q_{0.95}=11.10$.
+The reason is that a fractional error $\bar\delta$ in the normalisation shifts the null mean by $\sim k\bar\delta$ against a scatter of $\sqrt{2k}$, i.e.\ by $\bar\delta\sqrt{k/2}$ standard deviations: this ruined the $k=2999$ test but is negligible for $k=5$.
+It also means the gap between the predicted (2.22--2.24) and measured null KL percentiles comes from the trained networks (two separately trained NPEs; the KL estimated from 500 samples), not the prior.
+
+\section*{Results}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}llccc@{}}
+\toprule
+& & gain & beam & noise \\
+\midrule
+1 & Fisher bound & 0.0086\% (1.96) & 0.0353\% (1.96) & 0.207\% (1.96) \\
+2 & compressed Fisher bound & 0.0197\% (4.49) & 0.0362\% (2.01) & 0.276\% (2.62) \\
+3 & compressed $\chi^2$ & 0.0265\% (6.06) & 0.0488\% (2.71) & 0.372\% (3.53) \\
+4 & ideal linear KL & 0.105\% (24.0) & 0.071\% (3.96) & 0.309\% (2.93) \\
+5 & measured KL (SBI) & 0.155\% (35.4) & 0.080\% (4.44) & 0.350\% (3.32) \\
+6 & blind $\chi^2$ (uncompressed) & 0.0485\% (11.1) & 0.208\% (11.5) & 1.10\% (10.5) \\
+7 & $\eta=F_c/F$ & 0.19 & 0.95 & 0.56 \\
+\bottomrule
+\end{tabular}
+\caption{Detection thresholds, with $\sigma$-equivalents $\varepsilon_{\rm crit}\sqrt F$ in brackets (fiducial cosmology; prior-marginalised values differ by $<3\%$).}
+\end{table}
+
+\end{document}
