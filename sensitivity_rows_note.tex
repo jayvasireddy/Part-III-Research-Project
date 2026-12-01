@@ -105,6 +105,33 @@ $\sigma$-equivalent, $\varepsilon\sqrt{F}$: the significance the optimal test
         This is the best possible threshold, so Row 1 has $\sigma$-equivalent 1.96 by construction.
 \end{itemize}
 
+\bigskip
+\hrule
+\bigskip
+
+\noindent{\large\bfseries Compression (used by Rows 2--4)}
+\begin{itemize}
+  \item MOPED (score compression at the fiducial cosmology) reduces each split's spectrum
+        $\widehat{\mathbf C} \in \mathbb R^{2999}$ to $\mathbf t \in \mathbb R^5$, one number per
+        cosmological parameter $\theta_i$:
+        \[
+          \mathbf t = W(\widehat{\mathbf C} - \boldsymbol\mu^{\rm fid}), \qquad
+          W_{i\ell} = \frac{1}{\Sigma_\ell}\frac{\partial \widetilde C_\ell}{\partial\theta_i}\bigg|_{\rm fid},
+          \qquad \Sigma_\ell = \frac{2(S_\ell+N_\ell)^2}{2\ell+1}.
+        \]
+  \item Compression is linear, so the fiducial cancels in the difference:
+        \[
+          \boxed{\;\mathbf t^\Delta = \mathbf t^{(1)} - \mathbf t^{(2)}
+          = W(\widehat{\mathbf C}^{(1)} - \widehat{\mathbf C}^{(2)}) = W\mathbf D\;}
+        \]
+  \item Using $\mathbb E[D_\ell]$, $\mathrm{Var}(D_\ell)$ and independence across $\ell$, one can show
+        \[
+          \mathbb E[\mathbf t^\Delta] = W\boldsymbol\Delta, \qquad
+          \mathrm{Cov}(\mathbf t^\Delta) = W\,\mathrm{diag}(\sigma_\ell^2)\,W^{\top}
+          \;\xrightarrow{\ \rm null\ }\; C_t \equiv W\,\mathrm{diag}(V_\ell)\,W^{\top} \quad (5\times5).
+        \]
+\end{itemize}
+
 % Row 3: compressed chi^2
 % Row 2: compressed Fisher bound
 % Row 7: information fraction
