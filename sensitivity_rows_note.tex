@@ -85,7 +85,26 @@ $\sigma$-equivalent, $\varepsilon\sqrt{F}$: the significance the optimal test
   \item See the Lucid whiteboard for the full derivation for each systematic.
 \end{itemize}
 
-% Row 1: Fisher bound
+\bigskip
+\noindent\textbf{Row 1 --- Fisher bound (systematic known)}
+\begin{itemize}
+  \item Question: if we knew exactly which systematic was present, how small an
+        $\varepsilon$ could \emph{any} test detect?
+  \item $\Delta_\ell$ is linear in $\varepsilon$ (exactly for noise and gain, to first order
+        for beam), so $\Delta_\ell = \varepsilon\, \partial\Delta_\ell/\partial\varepsilon$ and
+        \[
+          \lambda = \sum_\ell \frac{\Delta_\ell^{\,2}}{V_\ell} = \varepsilon^2 F, \qquad
+          \boxed{\;F = \sum_\ell \frac{(\partial\Delta_\ell/\partial\varepsilon)^2}{V_\ell}\;}
+        \]
+  \item $F$ is the Fisher information on $\varepsilon$, so $\sigma(\varepsilon) \ge 1/\sqrt{F}$
+        (Cram\'er--Rao): no test can measure $\varepsilon$ more precisely.
+  \item Detecting at 95\% therefore needs $\varepsilon\sqrt{F} = 1.96$:
+        \[
+          \boxed{\;\varepsilon_{\rm crit} = 1.96/\sqrt{F}\;}
+        \]
+        This is the best possible threshold, so Row 1 has $\sigma$-equivalent 1.96 by construction.
+\end{itemize}
+
 % Row 3: compressed chi^2
 % Row 2: compressed Fisher bound
 % Row 7: information fraction
