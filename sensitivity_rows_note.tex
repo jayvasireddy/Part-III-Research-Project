@@ -1,0 +1,99 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\setlist[itemize]{itemsep=3pt, topsep=3pt}
+\usepackage{booktabs}
+
+\begin{document}
+
+\begin{center}
+{\large\bfseries Compressed Sensitivities: How Each Row Is Calculated}\\[2pt]
+{\small Jay Vasireddy \quad --- \quad \today}
+\end{center}
+
+\noindent
+This note explains how each row of the sensitivity table was calculated. Each entry
+is the smallest systematic detected by that test. The number in brackets is its
+$\sigma$-equivalent, $\varepsilon\sqrt{F}$: the significance the optimal test
+(Row 1) would assign to that systematic. Lower is better.
+
+\bigskip
+
+% ===== Results table (optional: can go here or at the end) =====
+
+% ===== Setup and notation =====
+\noindent{\large\bfseries Setup and notation}
+
+\begin{itemize}
+  \item Two splits observe the \emph{same} sky with independent noise; any systematic is
+        applied to split 2. Each split has $20\,\mu$K-arcmin white noise and a $5'$ beam
+        (full sky, TT, $\ell = 2$--$3000$). Write $S_\ell = B_\ell^2 C_\ell$ for the beamed
+        signal and $N_\ell$ for the noise.
+  \item Everything is built from the difference spectrum
+        \[
+          \boxed{\,D_\ell = \widehat C^{(1)}_\ell - \widehat C^{(2)}_\ell\,}
+        \]
+  \item \textbf{Under the null} (no systematic): the sky cancels on average, but the
+        sky $\times$ noise term survives in the fluctuations:
+        \[
+          \mathbb E[D_\ell] = 0, \qquad
+          \mathrm{Var}(D_\ell) = V_\ell = \frac{4N_\ell(N_\ell + 2S_\ell)}{2\ell+1}.
+        \]
+  \item \textbf{Under a systematic} of size $\varepsilon$: $D_\ell$ picks up a mean shift
+        and its variance changes slightly:
+        \[
+          \mathbb E[D_\ell] = \Delta_\ell(\varepsilon), \qquad
+          \mathrm{Var}(D_\ell) = \sigma_\ell^2(\varepsilon), \qquad
+          \sigma_\ell^2 \approx V_\ell \text{ for small } \varepsilon.
+        \]
+        For our three systematics:
+        \begin{center}
+        \begin{tabular}{lll}
+          systematic & split 2 & $\Delta_\ell$ \\[2pt]
+          noise & $N_\ell \to (1+\varepsilon)N_\ell$ & $-\varepsilon N_\ell$ \\
+          gain  & $\widetilde C_\ell \to (1+\varepsilon)\widetilde C_\ell$ & $-\varepsilon(S_\ell + N_\ell)$ \\
+          beam  & $\theta_{\rm FWHM} \to (1+\varepsilon)\theta_{\rm FWHM}$ & $\approx 2\varepsilon\,\ell(\ell+1)\sigma_B^2 S_\ell$
+        \end{tabular}
+        \end{center}
+  \item Different $\ell$ are independent, so $\mathrm{Cov}(D_\ell, D_{\ell'}) = 0$ for $\ell \neq \ell'$.
+  \item \textbf{Detection criterion} (every row, matching the SBI test): a systematic is
+        detected when the \emph{median} of the test statistic under the systematic exceeds
+        the \emph{95th percentile} of its null distribution. Each table entry is the smallest
+        $\varepsilon$ for which this holds.
+\end{itemize}
+
+\bigskip
+\hrule
+\bigskip
+
+% ===== Rows =====
+
+\noindent\textbf{Row 6 --- Classical $\chi^2$ test (no compression)}
+\begin{itemize}
+  \item Under the null we define
+        \[
+          \boxed{\;T = \sum_{\ell=2}^{3000} \frac{D_\ell^{\,2}}{V_\ell} \;\approx\; \chi^2_{2999}\;}
+          \qquad (95\text{th percentile } = 3127.5).
+        \]
+  \item Under a systematic, $D_\ell$ has mean $\Delta_\ell$ and variance $\sigma_\ell^2$.
+  \item If $\sigma_\ell^2 \approx V_\ell$, $T$ is a noncentral $\chi^2$:
+        \[
+          T \sim \chi^2_{2999}(\lambda), \qquad \lambda = \sum_\ell \frac{\Delta_\ell^{\,2}}{V_\ell}.
+        \]
+        Otherwise we find the distribution of $T$ numerically (exact simulation of the two splits).
+  \item With the detection criterion above, the noncentral $\chi^2$ needs $\lambda = 129.2$.
+  \item The table quotes the exact (numerical) thresholds. The approximation shifts them by
+        $1.5$--$8\%$.
+  \item Takeaway: this test needs a $\sim\!11\sigma$ systematic in every case, because it spreads
+        its attention over all 2999 multipoles and must beat its own scatter, $\sqrt{2\times 2999}\approx 77$.
+\end{itemize}
+
+% Row 1: Fisher bound
+% Row 3: compressed chi^2
+% Row 2: compressed Fisher bound
+% Row 7: information fraction
+% Row 4: ideal linear KL
+% Row 5: measured KL
+
+\end{document}
